@@ -67,7 +67,7 @@ $(ITS_INPUT_FASTA): | $(BUILD_DIR)/itsdb.tgz
 # Correct species annotation based on corrections.csv
 
 $(ITS_CORRECTED_FASTA): $(ITS_INPUT_FASTA) $(ITS_CORRECTIONS)
-	awk -f ../scripts/correct_its_fasta.awk $(ITS_CORRECTIONS) $< > $@
+	awk -v corrections_file="$(ITS_CORRECTIONS)" -f ../scripts/correct_its_fasta.awk $< > $@
 
 # Add new sequences to the corrected FASTA
 

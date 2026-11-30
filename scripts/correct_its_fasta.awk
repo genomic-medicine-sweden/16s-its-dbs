@@ -9,54 +9,54 @@
 #   - Accession IDs not found in the FASTA file.
 #   - Accession IDs where the expected original taxonomy does not match.
 #
+# Required arguments:
+#   -v corrections_file=CORRECTIONS.csv  CSV file containing taxonomy corrections
+#       with three columns:
+#           search_for: NCBI Accession ID to search for (second pipe-separated header field).
+#           search:     Expected original taxonomy lineage.
+#           replace:    Replacement taxonomy lineage.
+# 
 # Required input files:
-#   corrections.csv: CSV file with three columns:
-#       search_for: NCBI Accession ID to search for (second pipe-separated header field).
-#       search:     Expected original taxonomy lineage.
-#       replace:    Replacement taxonomy lineage.
 #   input.fasta:    FASTA file to apply corrections to.
 #
 # Usage:
-#   awk -f correct-its-fasta.awk corrections.csv input.fasta
+#   awk -v corrections_file=CORRECTIONS.csv -f correct-its-fasta.awk input.fasta
 
 BEGIN {
-    if (ARGC != 3) {
-        print "Usage: awk -f correct-its-fasta.awk corrections.csv input.fasta"
+    if (corrections_file == "") {
+        print "Usage: awk -v corrections_file=CORRECTIONS.csv -f correct-its-fasta.awk input.fasta"
         exit 1
     }
-}
 
-# Read corrections from the first input file (CSV)
-FNR == NR {
-    # Skip CSV header
-    if (FNR == 1) {
-        next # Skip the remaining rules and read the next CSV row
+    # Read corrections from CSV file
+    line_number = 0
+    while ((getline line < corrections_file) > 0) {
+        line_number++
+
+        # Skip CSV header and empty lines
+        if (line_number == 1 || line == "") {
+            continue # Skip the remaining loop body and read the next CSV row
+        }
+
+        # Split the CSV row by ',' and store the resulting fields in the columns array
+        split(line, columns, ",")
+
+        # Remove optional quotes and surrounding whitespace
+        for (i = 1; i <= 3; i++) {
+            gsub(/^[ \t]*"/, "", columns[i])
+            gsub(/^[ \t]*$/, "", columns[i])
+            gsub(/^[ \t]+|[ \t]+$/, "", columns[i])
+            sub(/\r$/, "", columns[i])
+        }
+
+        search_for = columns[1]
+        search = columns[2]
+        replace = columns[3]
+
+        corrections[search_for] = search
+        replacements[search_for] = replace
     }
-
-    # Skip empty lines
-    if ($0 == "") {
-        next
-    }
-
-    # Split CSV columns
-    split($0, columns, ",")
-
-    # Remove optional quotes and surrounding whitespace
-    for (i = 1; i <= 3; i++) {
-        gsub(/^[ \t]*"/, "", columns[i])
-        gsub(/^[ \t]*$/, "", columns[i])
-        gsub(/^[ \t]+|[ \t]+$/, "", columns[i])
-        sub(/\r$/, "", columns[i])
-    }
-
-    search_for = columns[1]
-    search = columns[2]
-    replace = columns[3]
-
-    corrections[search_for] = search
-    replacements[search_for] = replace
-
-    next
+    close(corrections_file)
 }
 
 # Process FASTA headers
