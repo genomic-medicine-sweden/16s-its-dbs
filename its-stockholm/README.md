@@ -77,7 +77,10 @@ original UNITE ITS reference database.
 
 | Identifier | Species | Reason |
 |---|---|---|
-| LC508728 | Trichophyton indotineae | Missing species in original database |
+| LC508728         | Trichophyton indotineae | Missing species in original database |
+| Palmer_SynMock_1 | Synthetic_spike_A       | Synthetic spike-in species           |
+| Palmer_SynMock_3 | Synthetic_spike_B       | Synthetic spike-in species           |
+| Palmer_SynMock_7 | Synthetic_spike_C       | Synthetic spike-in species           |
 
 ## Database preparation
 
@@ -137,3 +140,11 @@ than introducing site-specific processing logic here.
   Ivanov, Filipp; Nilsson, R. Henrik; Kõljalg, Urmas (2025): UNITE
   general FASTA release for Fungi. Version 19.02.2025. UNITE Community.
   https://doi.org/10.15156/BIO/3301229
+
+The synthetic spike species included in `additions.fa` are based on
+the following publication:
+
+- Palmer, J. M., Jusino, M. A., Banik, M. T., & Lindner, D. L. (2018).
+  Non-biological synthetic spike-in controls and the AMPtk software
+  pipeline improve mycobiome data. *PeerJ, 6*, e4925.
+  https://doi.org/10.7717/peerj.4925
