@@ -61,7 +61,7 @@ BEGIN {
 
 # Process FASTA headers
 /^>/ {
-    split($0, fields, /\|/)
+    n = split($0, fields, /\|/)
 
     # Extract accession ID (second pipe-separated field)
     accession = fields[2]
