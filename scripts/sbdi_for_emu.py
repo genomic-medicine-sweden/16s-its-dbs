@@ -1,0 +1,75 @@
+import os
+import csv
+from Bio import SeqIO
+import pandas as pd
+import argparse
+
+parser = argparse.ArgumentParser(description="Generate input files from the SBDI Sativa curated 16S GTDB database for `emu build-database`")
+parser.add_argument("-f", "--input_fasta", required=True, help="FASTA file from the SBDI Sativa 16S GTDB database")
+parser.add_argument("-o", "--outdir", required=True, help="output directory")
+parser.add_argument("-a", "--include_archaea", action="store_true", help="include archaea (default = bacteria only)")
+
+args = parser.parse_args()
+os.makedirs(args.outdir, exist_ok=True)
+
+
+tax_headers = ['superkingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species'] 
+
+sbdi_output_records, sbdi_seqid_list, taxid_list = [], [], []
+sbdi_seq_counter, tax_counter  = 1,1
+tax_dict = {}
+
+def update_seq_id_info(database_name, seq_counter):
+    """Update sequence id with database name and taxid"""
+    seq_id = f"{database_name}:{seq_counter}"
+    return seq_id
+
+
+##### SBDI database #####
+for record in SeqIO.parse(args.input_fasta, "fasta"):
+
+    if args.include_archaea or record.id.startswith("Bacteria"):
+        tax_lineage = record.description
+        n_ranks = tax_lineage.count(";") + 1
+        # for Sativa < v12
+        # example: Bacteria;Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
+        if n_ranks == 8:
+           # remove domain which is repeated as the two first ranks
+            tax_lineage = tax_lineage.split(";", 1)[1]
+
+        # update information for new fasta file
+        record.id = update_seq_id_info("sbdi", sbdi_seq_counter)
+        sbdi_seqid_list.append(record.id)
+
+        if tax_lineage not in tax_dict:
+            tax_dict[tax_lineage] = tax_counter # assign dummy taxid
+            tax_counter += 1
+
+        taxid_list.append(tax_dict[tax_lineage])
+        sbdi_output_records.append(record)
+        sbdi_seq_counter += 1
+
+# Write fasta file
+SeqIO.write(sbdi_output_records, os.path.join(args.outdir, "emu_input.fa"), "fasta")
+# example >sbdi:178629 Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
+
+# Write seq2tax map
+with open(os.path.join(args.outdir, "seq2tax.map"), "w") as f:
+    writer = csv.writer(f, delimiter="\t")
+    writer.writerows(zip(sbdi_seqid_list, taxid_list))
+# example: sbdi:1	1
+
+# Write taxonomy lineage .tsv
+taxonomy_df = pd.DataFrame({'tax_id':tax_dict.values(),
+                            'lineage':tax_dict.keys()})
+# tax_id  lineage
+# 1   Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
+
+tax_temp_df = taxonomy_df['lineage'].str.split(pat=';',n=6, expand=True)
+
+taxonomy_df[tax_headers] = tax_temp_df
+taxonomy_df = taxonomy_df.drop(columns='lineage')
+
+taxonomy_df.to_csv(f"{args.outdir}/taxonomy.tsv", sep='\t', index=False)
+# tax_id  superkingdom    phylum  class   order   family  genus   species clade   subspecies      species subgroup        species group
+# 1       Bacteria        Pseudomonadota  Gammaproteobacteria     Enterobacterales        Enterobacteriaceae      Escherichia     Escherichia coli  
