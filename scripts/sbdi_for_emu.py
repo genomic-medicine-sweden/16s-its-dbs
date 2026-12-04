@@ -7,6 +7,7 @@ import argparse
 parser = argparse.ArgumentParser(description="Generate input files from the SBDI Sativa curated 16S GTDB database for `emu build-database`")
 parser.add_argument("-f", "--input_fasta", required=True, help="FASTA file from the SBDI Sativa 16S GTDB database")
 parser.add_argument("-o", "--outdir", required=True, help="output directory")
+parser.add_argument("-a", "--include_archaea", action="store_true", help="include archaea (default = bacteria only)")
 
 args = parser.parse_args()
 os.makedirs(args.outdir, exist_ok=True)
@@ -27,7 +28,7 @@ def update_seq_id_info(database_name, seq_counter):
 ##### SBDI database #####
 for record in SeqIO.parse(args.input_fasta, "fasta"):
 
-    if record.id.startswith("Bacteria"):
+    if args.include_archaea or record.id.startswith("Bacteria"):
         tax_lineage = record.description
         n_ranks = tax_lineage.count(";") + 1
         # for Sativa < v12
