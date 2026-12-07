@@ -29,7 +29,9 @@ all: its
 ITS_DB_DOI := 10.15156/BIO/3671855
 ITS_DB_NAME := unite-fungi
 
-ITS_INPUT_FASTA := $(BUILD_DIR)/sh_general_release_dynamic_19.02.2025_dev.fasta
+ITS_FASTA := $(BUILD_DIR)/full_uniteinsd_20261120.fa
+ITS_FASTA_GZIPPED := $(ITS_FASTA).gz
+
 ITS_CORRECTIONS := corrections.csv
 ITS_CORRECTED_FASTA := $(BUILD_DIR)/corrected.fasta
 ITS_ADDITIONS := additions.fa
@@ -51,7 +53,7 @@ its: $(ITS_DB_OUTPUT)
 
 # Download database
 
-$(BUILD_DIR)/itsdb.tgz:
+$(ITS_FASTA_GZIPPED):
 	mkdir -p build
 	curl -fsSLG "https://api.plutof.ut.ee/v1/public/dois/" \
 	  --data-urlencode "format=vnd.api+json" \
@@ -61,12 +63,12 @@ $(BUILD_DIR)/itsdb.tgz:
 
 # Extract database
 
-$(ITS_INPUT_FASTA): | $(BUILD_DIR)/itsdb.tgz
-	tar -C $(BUILD_DIR) -zxvf $(word 1, $|)
+$(ITS_FASTA): $(ITS_FASTA_GZIPPED)
+	gunzip -f $<
 
 # Correct species annotation based on corrections.csv
 
-$(ITS_CORRECTED_FASTA): $(ITS_INPUT_FASTA) $(ITS_CORRECTIONS)
+$(ITS_CORRECTED_FASTA): $(ITS_FASTA) $(ITS_CORRECTIONS)
 	awk -v corrections_file="$(ITS_CORRECTIONS)" -f ../scripts/correct_its_fasta.awk $< > $@
 
 # Add new sequences to the corrected FASTA
