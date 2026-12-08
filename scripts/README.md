@@ -15,7 +15,7 @@ build scripts and makefiles in each respective database build folder.
 ### SBDI Sativa 16S GTDB database for prokaryote identification: `sbdi_for_emu.py`
 
 ```
-usage: sbdi_for_emu.py [-h] -f INPUT_FASTA -o OUTDIR [-a]
+usage: sbdi_for_emu.py [-h] -f INPUT_FASTA -n DB_NAME -o OUTDIR [-a]
 
 Generate input files from the SBDI Sativa curated 16S GTDB database for `emu
 build-database`
@@ -24,6 +24,8 @@ optional arguments:
   -h, --help            show this help message and exit
   -f INPUT_FASTA, --input-fasta INPUT_FASTA
                         FASTA file from the SBDI Sativa 16S GTDB database
+  -n DB_NAME, --db-name DB_NAME
+                        database name to be added to the sequence IDs
   -o OUTDIR, --outdir OUTDIR
                         output directory
   -a, --include-archaea
@@ -35,6 +37,7 @@ optional arguments:
 ```
 python scripts/sbdi_for_emu.py \
     --input-fasta <path/to/*assignTaxonomy*.fna> \
+    --db-name <db_name> \
     --outdir <path/to/output_folder>
 ```
 This generates three input files for building the database without NCBI taxonomy: `emu_input.fa`, `seq2tax.map` and `taxonomy.tsv`.

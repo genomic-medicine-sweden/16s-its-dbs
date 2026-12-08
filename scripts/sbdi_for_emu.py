@@ -9,6 +9,7 @@ import argparse
 
 parser = argparse.ArgumentParser(description="Generate input files from the SBDI Sativa curated 16S GTDB database for `emu build-database`")
 parser.add_argument("-f", "--input-fasta", required=True, help="FASTA file from the SBDI Sativa 16S GTDB database")
+parser.add_argument("-n", "--db-name", required=True, help="database name to be added to the sequence IDs")
 parser.add_argument("-o", "--outdir", required=True, help="output directory")
 parser.add_argument("-a", "--include-archaea", action="store_true", help="include archaea (default = bacteria only)")
 
@@ -47,7 +48,7 @@ for record in SeqIO.parse(args.input_fasta, "fasta"):
             raise ValueError(f"Unexpected number of ranks ({n_ranks}) in sequence header: {record.description}")
 
         # update information for new fasta file
-        record.id = update_seq_id_info("sbdi", sbdi_seq_counter)
+        record.id = update_seq_id_info(args.db_name, sbdi_seq_counter)
         record.description = tax_lineage
         sbdi_seqid_list.append(record.id)
 
