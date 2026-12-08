@@ -5,9 +5,9 @@ import pandas as pd
 import argparse
 
 parser = argparse.ArgumentParser(description="Generate input files from the SBDI Sativa curated 16S GTDB database for `emu build-database`")
-parser.add_argument("-f", "--input_fasta", required=True, help="FASTA file from the SBDI Sativa 16S GTDB database")
+parser.add_argument("-f", "--input-fasta", required=True, help="FASTA file from the SBDI Sativa 16S GTDB database")
 parser.add_argument("-o", "--outdir", required=True, help="output directory")
-parser.add_argument("-a", "--include_archaea", action="store_true", help="include archaea (default = bacteria only)")
+parser.add_argument("-a", "--include-archaea", action="store_true", help="include archaea (default = bacteria only)")
 
 args = parser.parse_args()
 os.makedirs(args.outdir, exist_ok=True)
@@ -20,7 +20,7 @@ sbdi_seq_counter, tax_counter  = 1,1
 tax_dict = {}
 
 def update_seq_id_info(database_name, seq_counter):
-    """Update sequence id with database name and taxid"""
+    """Update sequence id with database name and sequence counter"""
     seq_id = f"{database_name}:{seq_counter}"
     return seq_id
 
