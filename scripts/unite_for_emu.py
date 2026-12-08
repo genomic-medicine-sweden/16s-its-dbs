@@ -1,11 +1,14 @@
+# This script generates input files for emu build-database from the UNITE ITS database.
+# It takes a FASTA file from UNITE and outputs emu_input.fa, seq2tax.map and taxonomy.tsv.
+# Taxids are dummy integers assigned to each unique taxonomic lineage, in order of first appearance in the FASTA file.
 from Bio import SeqIO
 import pandas as pd
 import os
 import argparse
 
 parser = argparse.ArgumentParser(description="Generate input files from the UNITE database for `emu build-database`")
-parser.add_argument("-f", "--input_fasta", required=True, help="FASTA file from the UNITE general FASTA release")
-parser.add_argument("-n", "--db_name", required=True, help="database name to be added to the sequence IDs")
+parser.add_argument("-f", "--input-fasta", required=True, help="FASTA file from the UNITE general FASTA release")
+parser.add_argument("-n", "--db-name", required=True, help="database name to be added to the sequence IDs")
 parser.add_argument("-o", "--outdir", required=True, help="output directory")
 parser.add_argument("-s", "--sh", action="store_true", help="add UNITE species hypotheses accessions to species names")
 
