@@ -1,3 +1,6 @@
+# This script generates input files for emu build-database from the SBDI Sativa 16S GTDB database.
+# It takes an assignTaxonomy FASTA file from SBDI and outputs emu_input.fa, seq2tax.map and taxonomy.tsv.
+# Taxids are dummy integers assigned to each unique taxonomic lineage, in order of first appearance in the FASTA file.
 import os
 import csv
 from Bio import SeqIO
@@ -71,5 +74,5 @@ taxonomy_df[tax_headers] = tax_temp_df
 taxonomy_df = taxonomy_df.drop(columns='lineage')
 
 taxonomy_df.to_csv(f"{args.outdir}/taxonomy.tsv", sep='\t', index=False)
-# tax_id  superkingdom    phylum  class   order   family  genus   species clade   subspecies      species subgroup        species group
+# tax_id  superkingdom    phylum  class   order   family  genus   species
 # 1       Bacteria        Pseudomonadota  Gammaproteobacteria     Enterobacterales        Enterobacteriaceae      Escherichia     Escherichia coli  
