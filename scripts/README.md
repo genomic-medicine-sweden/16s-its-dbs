@@ -22,19 +22,19 @@ build-database`
 
 optional arguments:
   -h, --help            show this help message and exit
-  -f INPUT_FASTA, --input_fasta INPUT_FASTA
+  -f INPUT_FASTA, --input-fasta INPUT_FASTA
                         FASTA file from the SBDI Sativa 16S GTDB database
   -o OUTDIR, --outdir OUTDIR
                         output directory
-  -a, --include_archaea
+  -a, --include-archaea
                         include archaea (default = bacteria only)
 ```
 
-1. Download the input FASTA file from the Swedish Biodiversity Data Infrastructure https://doi.org/10.17044/scilifelab.14869077
+1. Download the input FASTA file from the Swedish Biodiversity Data Infrastructure https://doi.org/10.17044/scilifelab.14869077. The script works with the `assignTaxonomy` type of FASTA file.
 2. Prepare input files for database build. Example:
 ```
 python scripts/sbdi_for_emu.py \
-    --input_fasta <path/to/*assignTaxonomy*.fna> \
+    --input-fasta <path/to/*assignTaxonomy*.fna> \
     --outdir <path/to/output_folder>
 ```
 This generates three input files for building the database without NCBI taxonomy: `emu_input.fa`, `seq2tax.map` and `taxonomy.tsv`.
@@ -56,9 +56,9 @@ Generate input files from the UNITE database for `emu build-database`
 
 optional arguments:
   -h, --help            show this help message and exit
-  -f INPUT_FASTA, --input_fasta INPUT_FASTA
+  -f INPUT_FASTA, --input-fasta INPUT_FASTA
                         FASTA file from the UNITE general FASTA release
-  -n DB_NAME, --db_name DB_NAME
+  -n DB_NAME, --db-name DB_NAME
                         database name to be added to the sequence IDs
   -o OUTDIR, --outdir OUTDIR
                         output directory
@@ -69,8 +69,8 @@ optional arguments:
 2. Prepare input files for database build. Example:
 ```
 python scripts/unite_for_emu.py \
-    --input_fasta <path/to/sh_general_release_dynamic_xx.xx.xxxx_dev.fasta> \
-    --db_name <db_name> \
+    --input-fasta <path/to/sh_general_release_dynamic_xx.xx.xxxx_dev.fasta> \
+    --db-name <db_name> \
     --outdir <path/to/output_folder>
 ```
 This generates three input files for building the database without NCBI taxonomy: `emu_input.fa`, `seq2tax.map` and `taxonomy.tsv`.
