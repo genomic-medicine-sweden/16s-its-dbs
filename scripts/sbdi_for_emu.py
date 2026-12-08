@@ -34,14 +34,21 @@ for record in SeqIO.parse(args.input_fasta, "fasta"):
     if args.include_archaea or record.id.startswith("Bacteria"):
         tax_lineage = record.description
         n_ranks = tax_lineage.count(";") + 1
+        if n_ranks == 8:
         # for Sativa < v12
         # example: Bacteria;Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
-        if n_ranks == 8:
-           # remove domain which is repeated as the two first ranks
-            tax_lineage = tax_lineage.split(";", 1)[1]
+            ranks = tax_lineage.split(";")
+            if ranks[0] == ranks[1]:
+                # remove domain which is repeated as the two first ranks
+                tax_lineage = ";".join(ranks[1:])
+            else:
+                raise ValueError(f"Unexpected taxonomy lineage with 8 ranks: {tax_lineage}")
+        elif n_ranks != 7:
+            raise ValueError(f"Unexpected number of ranks ({n_ranks}) in sequence header: {record.description}")
 
         # update information for new fasta file
         record.id = update_seq_id_info("sbdi", sbdi_seq_counter)
+        record.description = tax_lineage
         sbdi_seqid_list.append(record.id)
 
         if tax_lineage not in tax_dict:
