@@ -1,11 +1,14 @@
+# This script generates input files for emu build-database from the UNITE ITS database.
+# It takes a FASTA file from UNITE and outputs emu_input.fa, seq2tax.map and taxonomy.tsv.
+# Taxids are dummy integers assigned to each unique taxonomic lineage, in order of first appearance in the FASTA file.
 from Bio import SeqIO
 import pandas as pd
 import os
 import argparse
 
 parser = argparse.ArgumentParser(description="Generate input files from the UNITE database for `emu build-database`")
-parser.add_argument("-f", "--input_fasta", required=True, help="FASTA file from the UNITE general FASTA release")
-parser.add_argument("-n", "--db_name", required=True, help="database name to be added to the sequence IDs")
+parser.add_argument("-f", "--input-fasta", required=True, help="FASTA file from the UNITE general FASTA release")
+parser.add_argument("-n", "--db-name", required=True, help="database name to be added to the sequence IDs")
 parser.add_argument("-o", "--outdir", required=True, help="output directory")
 parser.add_argument("-s", "--sh", action="store_true", help="add UNITE species hypotheses accessions to species names")
 
@@ -58,12 +61,12 @@ seq_tax_df.to_csv(f"{args.outdir}/seq2tax.map", sep='\t', index=False)
 taxonomy_df = pd.DataFrame({'tax_id':tax_dict.values(),
                             'lineage':tax_dict.keys()})
 tax_temp_df = taxonomy_df['lineage'].str.split(';',n=7, expand=True)
-tax_temp_df = tax_temp_df.rename(columns={0:'kingdom', 1:'phylum',
-                                            2:'class', 3:'order',
-                                            4:'family', 5:'genus',
-                                            6:'species', 7:'SH'})
-taxonomy_df[tax_headers] = tax_temp_df
-taxonomy_df = taxonomy_df.drop(columns='lineage')
+
+tax_temp_df.columns = tax_headers
+taxonomy_df = pd.concat([taxonomy_df[['tax_id']], tax_temp_df[tax_headers[::-1]]], axis=1) # reverse columns order similar to emu default database
+
+if args.sh:
+    taxonomy_df['SH'] = taxonomy_df.pop('SH') # place SH col last, like subspecies etc. in default db
 
 # remove rank labeling in tax rank names
 for col in taxonomy_df.columns:
