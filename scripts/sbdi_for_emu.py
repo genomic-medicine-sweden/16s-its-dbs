@@ -74,13 +74,13 @@ with open(os.path.join(args.outdir, "seq2tax.map"), "w") as f:
 taxonomy_df = pd.DataFrame({'tax_id':tax_dict.values(),
                             'lineage':tax_dict.keys()})
 # tax_id  lineage
-# 1   Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
+# 66307   Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
 
 tax_temp_df = taxonomy_df['lineage'].str.split(pat=';',n=6, expand=True)
 
-taxonomy_df[tax_headers] = tax_temp_df
-taxonomy_df = taxonomy_df.drop(columns='lineage')
+tax_temp_df.columns = tax_headers
+taxonomy_df = pd.concat([taxonomy_df[['tax_id']], tax_temp_df[tax_headers[::-1]]], axis=1) # reverse columns order similar to emu default database
 
 taxonomy_df.to_csv(f"{args.outdir}/taxonomy.tsv", sep='\t', index=False)
-# tax_id  superkingdom    phylum  class   order   family  genus   species
-# 1       Bacteria        Pseudomonadota  Gammaproteobacteria     Enterobacterales        Enterobacteriaceae      Escherichia     Escherichia coli  
+# tax_id	species	genus	family	order	class	phylum	superkingdom
+# 66307	Escherichia coli	Escherichia	Enterobacteriaceae	Enterobacterales	Gammaproteobacteria	Pseudomonadota	Bacteria
