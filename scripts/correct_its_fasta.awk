@@ -61,7 +61,7 @@ BEGIN {
 
 # Process FASTA headers
 /^>/ {
-    n = split($0, fields, /\|/)
+    n_fasta_headers = split($0, fields, /\|/)
 
     # Extract accession ID (second pipe-separated field)
     accession = fields[2]
@@ -103,7 +103,7 @@ BEGIN {
     # Reconstruct header, preserving all other fields
     header = fields[1]
 
-    for (i =2; i <= n; i++) {
+    for (i = 2; i <= n_fasta_headers; i++) {
         header = header "|" fields[i]
     }
 
