@@ -25,7 +25,7 @@ tax_dict = {}
 
 def update_seq_id_info(database_name, seq_counter):
     """Update sequence id with database name and sequence counter"""
-    seq_id = f"{database_name}:{seq_counter}"
+    seq_id = f"{database_name}_{seq_counter}"
     return seq_id
 
 
@@ -62,13 +62,13 @@ for record in SeqIO.parse(args.input_fasta, "fasta"):
 
 # Write fasta file
 SeqIO.write(sbdi_output_records, os.path.join(args.outdir, "emu_input.fa"), "fasta")
-# example >sbdi:178629 Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
+# example >sbdi_178629 Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia;Escherichia coli
 
 # Write seq2tax map
 with open(os.path.join(args.outdir, "seq2tax.map"), "w") as f:
     writer = csv.writer(f, delimiter="\t")
     writer.writerows(zip(sbdi_seqid_list, taxid_list))
-# example: sbdi:1	1
+# example: sbdi_1	1
 
 # Write taxonomy lineage .tsv
 taxonomy_df = pd.DataFrame({'tax_id':tax_dict.values(),
